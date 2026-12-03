@@ -1,13 +1,19 @@
-name: Build NEXUS APK
+name: NEXUS Android
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['NexusShield/**', '.github/workflows/android.yml']
 permissions:
-  contents: write
+  contents: read
 jobs:
-  build:
+  apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -15,12 +21,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
-      - run: gradle -p NexusShield assembleDebug
+      - run: gradle -p NexusShield :app:assembleDebug --no-daemon
+      - run: |
+          cp NexusShield/app/build/outputs/apk/debug/app-debug.apk NEXUS-Shield.apk
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify NEXUS-Shield.apk
+          sha256sum NEXUS-Shield.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: NEXUS-Shield-Pro
-          path: NexusShield/app/build/outputs/apk/debug/app-debug.apk
-      - run: gh release create "shield-${{ github.run_number }}" NexusShield/app/build/outputs/apk/debug/app-debug.apk --title "NEXUS Shield Pro test build" --notes "Experimental debug APK; Android testing pending."
-        env:
-          GH_TOKEN: ${{ github.token }}
+          name: NEXUS-Android
+          path: NEXUS-Shield.apk
