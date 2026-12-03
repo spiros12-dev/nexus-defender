@@ -1,3 +1,5 @@
+> **Connectivity warning** — A user reported losing internet access with Mini enabled. Leave it off. [NEXUS Core](../Core) removes the VPN service and DNS routing.
+
 # NEXUS Mini 1.0
 
 [Download the Android test APK](https://github.com/spiros12-dev/nexus-defender/raw/refs/heads/main/Mini/NEXUS-Mini.apk)
